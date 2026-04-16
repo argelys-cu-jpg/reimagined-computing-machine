@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CookUnity — Content Performance Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1a1a18; --muted: #5a5a56; --faint: #9a9a94;
+  --surf: #ffffff; --surf2: #f5f4f0; --surf3: #eeedea;
+  --border: rgba(0,0,0,0.10); --border2: rgba(0,0,0,0.20);
+  --accent: #D85A30; --al: #FAECE7; --am: #F0997B;
+  --teal: #1D9E75; --tl: #E1F5EE;
+  --blue: #185FA5; --bl: #E6F1FB;
+  --amber: #BA7517; --aml: #FAEEDA;
+  --green: #3B6D11; --gl: #EAF3DE;
+  --red: #A32D2D; --rl: #FCEBEB;
+  --purple: #534AB7; --pl: #EEEDFE;
+  --mono: 'IBM Plex Mono', monospace;
+  --display: 'Playfair Display', serif;
+  --body: 'Source Serif 4', serif;
+  --r: 8px; --rl2: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8e6de; --muted: #a0a098; --faint: #6a6a62;
+    --surf: #1e1e1c; --surf2: #272724; --surf3: #2e2e2a;
+    --border: rgba(255,255,255,0.09); --border2: rgba(255,255,255,0.18);
+    --al: rgba(216,90,48,0.15); --tl: rgba(29,158,117,0.15);
+    --bl: rgba(24,95,165,0.15); --aml: rgba(186,117,23,0.15);
+    --gl: rgba(59,109,17,0.15); --rl: rgba(163,45,45,0.15);
+    --pl: rgba(83,74,183,0.15);
+  }
+}
+body { font-family: var(--body); background: var(--surf3); color: var(--ink); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 2rem 1.5rem 5rem; }
+
+.hdr { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 0.5px solid var(--border2); }
+.wordmark { font-family: var(--mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.wordmark::before { content: ''; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; display: inline-block; }
+.hdr h1 { font-family: var(--display); font-size: 32px; font-weight: 900; line-height: 1.1; margin-bottom: 8px; }
+.hdr p { font-size: 14px; color: var(--muted); max-width: 580px; line-height: 1.65; }
+.hdr-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.meta-pill { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; background: var(--surf2); border: 0.5px solid var(--border2); border-radius: 4px; padding: 3px 9px; color: var(--faint); }
+
+.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 2rem; }
+.nb { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; padding: 5px 13px; border-radius: 4px; border: 0.5px solid var(--border2); background: var(--surf); color: var(--muted); cursor: pointer; transition: all 0.12s; white-space: nowrap; }
+.nb:hover { background: var(--surf2); color: var(--ink); }
+.nb.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+.sec { display: none; }
+.sec.on { display: block; }
+.ey { font-family: var(--mono); font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.st { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 6px; }
+.ss { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 1.75rem; }
+h3 { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink); margin-bottom: 0.75rem; }
+p { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 0.75rem; }
+p:last-child { margin-bottom: 0; }
+strong { font-weight: 500; }
+em { font-style: italic; }
+.divider { border: none; border-top: 0.5px solid var(--border); margin: 1.5rem 0; }
+
+.card { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); padding: 1.1rem 1.4rem; margin-bottom: 0.875rem; }
+.ca { border-left: 3px solid var(--accent); }
+.ct { border-left: 3px solid var(--teal); }
+.cb { border-left: 3px solid var(--blue); }
+.cg { border-left: 3px solid var(--green); }
+
+.ins { border: 0.5px solid var(--border2); border-left: 3px solid var(--accent); border-radius: 0 var(--r) var(--r) 0; padding: 0.875rem 1.125rem; margin-bottom: 1rem; background: var(--surf); }
+.ins.ig { border-left-color: var(--green); background: var(--gl); }
+.ins.ib { border-left-color: var(--blue); background: var(--bl); }
+.ins.iw { border-left-color: var(--red); background: var(--rl); }
+.ins.ia { border-left-color: var(--amber); background: var(--aml); }
+.ins-l { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); margin-bottom: 4px; }
+.ins.ig .ins-l { color: var(--green); }
+.ins.ib .ins-l { color: var(--blue); }
+.ins.iw .ins-l { color: var(--red); }
+.ins.ia .ins-l { color: var(--amber); }
+.ins p { font-size: 13px; color: var(--ink); line-height: 1.65; margin: 0; }
+
+.arch { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+@media (max-width: 600px) { .arch { grid-template-columns: 1fr; } }
+.arch-col { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); overflow: hidden; }
+.arch-hdr { padding: 0.75rem 1.125rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 8px; }
+.arch-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.arch-hdr h4 { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--ink); }
+.arch-hdr .arch-owner { font-family: var(--mono); font-size: 10px; color: var(--faint); margin-left: auto; }
+.arch-body { padding: 0.875rem 1.125rem; }
+.arch-body p { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 0.5rem; }
+.arch-body p:last-child { margin-bottom: 0; }
+.arch-metric { font-family: var(--mono); font-size: 11px; margin-top: 10px; padding-top: 10px; border-top: 0.5px solid var(--border); color: var(--faint); line-height: 1.6; }
+.arch-metric strong { color: var(--ink); }
+
+.funnel { margin-bottom: 1.5rem; }
+.funnel-row { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 10px; }
+.funnel-bar { flex-shrink: 0; border-radius: 6px; display: flex; align-items: center; padding: 0 14px; font-family: var(--mono); font-size: 11px; font-weight: 500; color: #fff; height: 38px; white-space: nowrap; gap: 8px; }
+.funnel-note p { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; padding-top: 6px; }
+.funnel-note strong { color: var(--ink); font-weight: 500; }
+.funnel-div { font-family: var(--mono); font-size: 11px; color: var(--faint); margin: -4px 0 -4px 18px; }
+.ftag { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: 0.07em; padding: 2px 6px; border-radius: 3px; }
+.ftag-c { background: rgba(255,255,255,0.25); }
+.ftag-crm { background: rgba(255,255,255,0.25); }
+
+.sg { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.stat { background: var(--surf2); border-radius: var(--r); padding: 0.875rem 1rem; }
+.sl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); margin-bottom: 5px; }
+.sv { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--ink); margin-bottom: 2px; line-height: 1; }
+.sb { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.s-g { background: var(--gl); }
+.s-g .sl { color: #2a5009; }
+.s-g .sv { color: var(--green); }
+.s-b { background: var(--bl); }
+.s-b .sl { color: #0a3d6e; }
+.s-b .sv { color: var(--blue); }
+.s-a { background: var(--aml); }
+.s-a .sl { color: #6a3a07; }
+.s-a .sv { color: var(--amber); }
+
+.tier-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+@media (max-width: 580px) { .tier-grid { grid-template-columns: 1fr; } }
+.tier { border-radius: var(--r); padding: 1rem 1.125rem; }
+.t-h { background: var(--al); border: 0.5px solid var(--am); }
+.t-m { background: var(--aml); border: 0.5px solid #FAC775; }
+.t-l { background: var(--tl); border: 0.5px solid #5DCAA5; }
+.tier-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; margin-bottom: 6px; }
+.t-h .tier-lbl { color: #993C1D; }
+.t-m .tier-lbl { color: #854F0B; }
+.t-l .tier-lbl { color: #0F6E56; }
+.tier h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.tier p { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+.tier p + p { margin-top: 5px; }
+
+.tw { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--rl2); overflow: hidden; margin-bottom: 1.25rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 480px; }
+thead th { font-family: var(--mono); font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); text-align: left; padding: 8px 12px; border-bottom: 0.5px solid var(--border2); background: var(--surf2); }
+tbody td { padding: 9px 12px; border-bottom: 0.5px solid var(--border); color: var(--muted); vertical-align: top; font-size: 13px; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: var(--surf2); }
+td.nm { font-family: var(--mono); font-size: 12px; color: var(--ink); white-space: nowrap; }
+
+.persona-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+@media (max-width: 580px) { .persona-grid { grid-template-columns: 1fr; } }
+.persona { background: var(--surf); border: 0.5px solid var(--border); border-radius: var(--r); padding: 1rem 1.125rem; }
+.persona-lbl { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.persona h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+.persona p { font-size: 12px; color: var(--muted); line-height: 1.55; margin: 0; }
+.jtbd { font-size: 11px; font-style: italic; background: var(--surf2); border-radius: 4px; padding: 6px 10px; margin-top: 8px; line-height: 1.5; color: var(--muted); }
+
+.rule { display: flex; gap: 12px; align-items: flex-start; padding: 11px 14px; border-radius: var(--r); margin-bottom: 8px; }
+.r-sc { background: var(--gl); border: 0.5px solid #C0DD97; }
+.r-op { background: var(--aml); border: 0.5px solid #FAC775; }
+.r-dp { background: var(--rl); border: 0.5px solid #F7C1C1; }
+.rule-icon { font-family: var(--mono); font-size: 14px; flex-shrink: 0; margin-top: 2px; color: var(--ink); }
+.rule p { font-size: 13px; color: var(--muted); line-height: 1.6; margin: 0; }
+.rule p strong { color: var(--ink); }
+
+.failure { padding: 1rem 1.25rem; border-radius: var(--r); margin-bottom: 10px; background: var(--surf); border: 0.5px solid var(--border); }
+.fail-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.fail-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; background: var(--rl); color: var(--red); border: 0.5px solid #F7C1C1; border-radius: 4px; padding: 2px 8px; }
+.failure h4 { font-family: var(--display); font-size: 14px; font-weight: 700; color: var(--ink); }
+.failure p { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0; }
+
+.step { display: flex; gap: 14px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 0.5px solid var(--border); }
+.step:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.step-n { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 12px; font-weight: 500; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; font-family: var(--mono); }
+.step h4 { font-family: var(--display); font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 4px; }
+.step p { font-size: 13px; color: var(--muted); line-height: 1.65; margin: 0; }
+.step p + p { margin-top: 5px; }
+
+.op { background: var(--surf); border: 1px solid var(--border2); border-radius: var(--rl2); overflow: hidden; }
+.op-hdr { background: var(--accent); padding: 1.25rem 1.5rem; }
+.op-hdr h2 { font-family: var(--display); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 3px; }
+.op-hdr p { font-size: 12px; color: rgba(255,255,255,0.8); font-family: var(--mono); letter-spacing: 0.04em; margin: 0; }
+.op-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.op-cell { padding: 0.875rem 1.125rem; border-right: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); }
+.op-cell:nth-child(2n) { border-right: none; }
+.op-cell:nth-last-child(-n+2) { border-bottom: none; }
+.op-cell.full { grid-column: 1 / -1; border-right: none; }
+.op-cl { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 7px; }
+.oi { font-size: 12px; color: var(--muted); padding-left: 13px; position: relative; margin-bottom: 3px; line-height: 1.55; }
+.oi::before { content: '—'; position: absolute; left: 0; color: var(--faint); font-family: var(--mono); }
+.op-foot { padding: 0.875rem 1.125rem; background: var(--surf2); border-top: 0.5px solid var(--border); }
+.op-foot p { font-size: 12px; color: var(--muted); margin: 0; line-height: 1.65; }
+
+@media (max-width: 600px) {
+  .op-grid { grid-template-columns: 1fr; }
+  .op-cell { border-right: none !important; }
+  .op-cell:nth-last-child(-n+2) { border-bottom: 0.5px solid var(--border); }
+  .op-cell:last-child { border-bottom: none; }
+  .hdr h1 { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hdr">
+  <div class="wordmark">CookUnity — Content Strategy</div>
+  <h1>Content Performance Engine</h1>
+  <p>How our blog, organic landing pages, and email/CRM work together to drive trial — and how we measure, make decisions, and improve across all three.</p>
+  <div class="hdr-meta">
+    <span class="meta-pill">v2 · 2026</span>
+    <span class="meta-pill">Blog · Organic LPs · Email/CRM</span>
+    <span class="meta-pill">Chefs to the People</span>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="nb active" onclick="show('system')">How the system works</button>
+  <button class="nb" onclick="show('channels')">Blog vs landing pages</button>
+  <button class="nb" onclick="show('email')">Email &amp; CRM</button>
+  <button class="nb" onclick="show('measure')">Measurement</button>
+  <button class="nb" onclick="show('decisions')">Decision rules</button>
+  <button class="nb" onclick="show('failures')">What goes wrong</button>
+  <button class="nb" onclick="show('onepager')">One-pager</button>
+</nav>
+
+<!-- ══════ HOW THE SYSTEM WORKS ══════ -->
+<div class="sec on" id="system">
+  <div class="ey">The big picture</div>
+  <h2 class="st">How our content system works</h2>
+  <p class="ss">Our organic content isn't one thing — it's three distinct jobs working in sequence. Understanding which channel does which job is the foundation for measuring any of them correctly.</p>
+
+  <div class="ins ib">
+    <div class="ins-l">The core principle</div>
+    <p>Our content system works like a relay race, not a sprint. Blog content attracts and qualifies intent. Organic landing pages convert purchase-ready visitors directly to trial. Email/CRM nurtures leads who weren't ready to convert when they first arrived. Each leg has a different job, a different success metric, and a different timeline. Measuring all three the same way — or blaming the wrong leg when something underperforms — is where most content analysis goes wrong.</p>
+  </div>
+
+  <h3>The full funnel — who owns what</h3>
+  <div class="funnel">
+    <div class="funnel-row">
+      <div class="funnel-bar" style="background:#888780;width:100%;min-width:170px;">Google search intent</div>
+      <div class="funnel-note"><p>People searching for meal delivery, diet guidance, or food solutions. We attract them through SEO — chef authority content, diet and meal plan pages, food system positioning.</p></div>
+    </div>
+    <div class="funnel-div">↓</div>
+    <div class="funnel-row">
+      <div class="funnel-bar" style="background:#D85A30;width:90%;min-width:170px;">Blog <span class="ftag ftag-c">Content team</span></div>
+      <div class="funnel-note"><p><strong>Job: capture intent, qualify leads.</strong> Blog earns the visit and converts it into an email address. Success = email capture rate by intent tier. Blog does not convert to trial directly — and that's intentional.</p></div>
+    </div>
+    <div class="funnel-div">↓</div>
+    <div class="funnel-row">
+      <div class="funnel-bar" style="background:#185FA5;width:72%;min-width:170px;">Email / CRM nurture <span class="ftag ftag-crm">CRM team</span></div>
+      <div class="funnel-note"><p><strong>Job: convert leads to trial over time.</strong> The nurture sequence takes cold blog leads and moves them toward trial over days or weeks. At 1–2% CVR, this is a volume-and-quality game that rewards a growing, well-segmented email list.</p></div>
+    </div>
+    <div class="funnel-div">↓</div>
+    <div class="funnel-row">
+      <div class="funnel-bar" style="background:#534AB7;width:55%;min-width:170px;">Organic LPs <span class="ftag ftag-c">Content team</span></div>
+      <div class="funnel-note"><p><strong>Job: convert purchase-ready visitors directly.</strong> Landing pages (/our-menu, /meal-prep, /cookunity-cost) catch visitors who already have commercial intent and skip the nurture step entirely — same session or within 24 hours.</p></div>
+    </div>
+    <div class="funnel-div">↓</div>
+    <div class="funnel-row">
+      <div class="funnel-bar" style="background:#1D9E75;width:38%;min-width:170px;">Trial conversion <span class="ftag ftag-c">Shared</span></div>
+      <div class="funnel-note"><p><strong>The shared outcome.</strong> Every part of our content system points here — but via different paths, different timelines, and different team responsibilities.</p></div>
+    </div>
+  </div>
+
+  <div class="ins">
+    <div class="ins-l">Why this matters for how we report</div>
+    <p>When we report on "content performance," we need to be clear about which leg of the relay we're measuring. Blaming blog for low direct trial conversion is the wrong framing — blog's job is to get quality leads into the pipeline. Whether those leads convert to trial is largely determined by the CRM nurture sequence: a different team, a different metric, and a different conversation.</p>
+  </div>
+
+  <h3>The three channels at a glance</h3>
+  <div class="arch">
+    <div class="arch-col">
+      <div class="arch-hdr">
+        <div class="arch-dot" style="background:var(--accent)"></div>
+        <h4>Blog content</h4>
+        <span class="arch-owner">Content team</span>
+      </div>
+      <div class="arch-body">
+        <p><strong style="color:var(--ink)">What it is:</strong> SEO-driven editorial content targeting diet, meal planning, chef authority, food culture, and cuisine topics. 408+ pages, ~85K sessions/month.</p>
+        <p><strong style="color:var(--ink)">What it's for:</strong> Attracting organic search traffic, qualifying visitor intent, and capturing email addresses from people who aren't yet ready to subscribe.</p>
+        <p><strong style="color:var(--ink)">How we measure it:</strong> Email capture rate by intent tier. Not traffic, not time-on-page, not social shares.</p>
+        <div class="arch-metric">Current: <strong>0.47% capture rate</strong><br>Target: <strong>1.4% (conservative) → 2.3% (ambitious)</strong></div>
+      </div>
+    </div>
+    <div class="arch-col">
+      <div class="arch-hdr">
+        <div class="arch-dot" style="background:var(--purple)"></div>
+        <h4>Organic landing pages</h4>
+        <span class="arch-owner">Content team</span>
+      </div>
+      <div class="arch-body">
+        <p><strong style="color:var(--ink)">What it is:</strong> Purpose-built commercial pages — /our-menu, /meal-prep, /cookunity-cost, city and delivery map pages. ~893K sessions/month.</p>
+        <p><strong style="color:var(--ink)">What it's for:</strong> Converting high-intent visitors — people who already want a meal delivery service — directly into trial signups. These visitors bypass the nurture queue.</p>
+        <p><strong style="color:var(--ink)">How we measure it:</strong> Signup rate and checkout CVR. These pages convert at 15.8% signup rate vs blog's 0.6% — that gap is expected and correct, not a problem.</p>
+        <div class="arch-metric">Current /our-menu checkout CVR: <strong>~0.32%</strong><br>A/B test target: <strong>0.45%+</strong></div>
+      </div>
+    </div>
+    <div class="arch-col" style="grid-column:1/-1">
+      <div class="arch-hdr">
+        <div class="arch-dot" style="background:var(--blue)"></div>
+        <h4>Email / CRM nurture</h4>
+        <span class="arch-owner">CRM team — content feeds it</span>
+      </div>
+      <div class="arch-body">
+        <p><strong style="color:var(--ink)">What it is:</strong> The automated sequence that takes blog email captures and moves them toward trial over time. Our current list is growing at ~400 new leads/month from blog, with a target of 1,000+/month as we scale CTA infrastructure.</p>
+        <p><strong style="color:var(--ink)">What it's for:</strong> Converting leads who had informational intent — not purchase intent — when they first visited. These people needed more time, more exposure, and a well-timed offer before subscribing.</p>
+        <p><strong style="color:var(--ink)">How we measure it:</strong> Lead-to-trial CVR on cohorts segmented by content source. At 1–2% CVR, 12K leads/year from blog generates 120–240 incremental trials/year. The list compounds in value as it grows.</p>
+        <div class="arch-metric">Current nurture CVR: <strong>1–2%</strong> · Blog leads/year target: <strong>12K (conservative) → 23K (ambitious)</strong></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ BLOG VS LANDING PAGES ══════ -->
+<div class="sec" id="channels">
+  <div class="ey">Channel breakdown</div>
+  <h2 class="st">Blog vs organic landing pages</h2>
+  <p class="ss">These two channel types look similar — both are organic, both drive traffic — but they serve completely different commercial functions and must never be measured with the same metric.</p>
+
+  <div class="sg">
+    <div class="stat"><div class="sl">Blog signup rate</div><div class="sv">0.65%</div><div class="sb">408 pages · 171K sessions (60d)</div></div>
+    <div class="stat s-g"><div class="sl">LP signup rate</div><div class="sv">15.8%</div><div class="sb">9,013 pages · 893K sessions (60d)</div></div>
+    <div class="stat s-a"><div class="sl">The gap</div><div class="sv">24×</div><div class="sb">LPs convert 24× more — by design</div></div>
+    <div class="stat s-b"><div class="sl">/meal-prep signup rate</div><div class="sv">25.7%</div><div class="sb">Our highest-converting LP</div></div>
+  </div>
+
+  <div class="ins ia">
+    <div class="ins-l">The 24× gap is not a problem</div>
+    <p>Our landing pages convert at 15.8% signup rate. Our blog converts at 0.65%. That gap is expected — these channels serve visitors at completely different stages. Someone who searched "best meal delivery for weight loss" and landed on /our-menu is ready to subscribe. Someone who searched "low carb meal ideas" and landed on a blog recipe post is not. Measuring both with the same CVR expectation, or treating blog's lower rate as underperformance, fundamentally misrepresents how the system works.</p>
+  </div>
+
+  <h3>What each channel does</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Dimension</th><th>Blog content</th><th>Organic landing pages</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">Visitor intent</td><td>Informational — researching, exploring, learning</td><td>Commercial — evaluating or ready to subscribe</td></tr>
+        <tr><td class="nm">Primary job</td><td>Capture the email; qualify the lead for nurture</td><td>Convert the session directly to trial signup</td></tr>
+        <tr><td class="nm">Success metric</td><td>Email capture rate by intent tier (target: 1.4–2.3%)</td><td>Signup rate + checkout CVR</td></tr>
+        <tr><td class="nm">Next step for visitor</td><td>Enters CRM nurture sequence → eventual trial</td><td>Directly into trial or checkout flow</td></tr>
+        <tr><td class="nm">Conversion timeline</td><td>Days to weeks via nurture</td><td>Same session or within 24 hours</td></tr>
+        <tr><td class="nm">Content examples</td><td>Meal plan guides, diet content, chef authority, food culture</td><td>/our-menu, /meal-prep, /cookunity-cost, city pages</td></tr>
+        <tr><td class="nm">Search queries served</td><td>Long-tail informational: "carnivore diet meal plan," "high protein snacks"</td><td>Brand + commercial: "CookUnity," "meal delivery near me," "meal kit price"</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>How we segment blog content by intent</h3>
+  <p style="margin-bottom:1rem">Not all blog content is equal. We tag every page into one of three intent tiers, because benchmark capture rates — and the right optimization action — differ completely depending on where a visitor is in their journey.</p>
+
+  <div class="tier-grid">
+    <div class="tier t-h">
+      <div class="tier-lbl">High intent</div>
+      <h4>Decision-stage</h4>
+      <p>Pricing pages, CookUnity vs competitor comparisons, "best meal delivery for [diet]" SEO pages, city/neighborhood landing pages. Visitor is close to subscribing.</p>
+      <p><strong style="color:var(--ink)">Benchmark capture: 3–8%</strong></p>
+      <p>Lead quality: High — likely HVC Seg 1 or 2</p>
+      <p>Optimize: CTA offer must precisely match stated intent</p>
+    </div>
+    <div class="tier t-m">
+      <div class="tier-lbl">Mid intent</div>
+      <h4>Consideration-stage</h4>
+      <p>"Is meal delivery worth it," meal prep vs delivery guides, macro and wellness content. Visitor is evaluating whether CookUnity fits their life.</p>
+      <p><strong style="color:var(--ink)">Benchmark capture: 1–3%</strong></p>
+      <p>Lead quality: Medium</p>
+      <p>Optimize: "See how it works" outperforms "Start your trial" at this stage</p>
+    </div>
+    <div class="tier t-l">
+      <div class="tier-lbl">Low intent</div>
+      <h4>Awareness-stage</h4>
+      <p>Recipe content, cuisine guides, food culture, chef profiles. Visitor is browsing with no stated commercial intent. This content builds brand equity and long-term SEO authority.</p>
+      <p><strong style="color:var(--ink)">Benchmark capture: 0.3–1%</strong></p>
+      <p>Lead quality: Low–medium (takes longer in nurture)</p>
+      <p>Optimize: Volume and nurture sequence quality</p>
+    </div>
+  </div>
+
+  <div class="ins ig">
+    <div class="ins-l">The "meal plan" signal from our data</div>
+    <p>Our top blog pages by email capture rate share one consistent pattern: they contain "meal plan" in the title. Carnivore diet meal plan (2.61%), low sodium diet meal plan (2.53%), high protein meal plan (2.17%). These are visitors already in solution mode — they want a structured plan, which is exactly what CookUnity delivers. This cluster represents our highest-confidence signal for where to invest blog content effort.</p>
+  </div>
+
+  <h3>Our top landing pages</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Page</th><th>Sessions (60d)</th><th>Signup Rate</th><th>Checkout CVR</th><th>Signal</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">/home</td><td>583,994</td><td>19.78%</td><td>2.16%</td><td style="font-size:12px;color:var(--muted)">Highest volume · brand and navigational intent</td></tr>
+        <tr style="background:rgba(216,90,48,0.04)"><td class="nm">/our-menu ★</td><td>60,317</td><td>12.38%</td><td>1.04%</td><td style="font-size:12px;color:var(--accent)">A/B test: 0.32% → 0.45%+ checkout CVR · load-bearing for Sep target</td></tr>
+        <tr><td class="nm">/meal-prep</td><td>19,831</td><td>25.68%</td><td>1.06%</td><td style="font-size:12px;color:var(--muted)">Highest signup rate of all LPs</td></tr>
+        <tr><td class="nm">/cookunity-cost</td><td>3,002</td><td>23.25%</td><td>1.57%</td><td style="font-size:12px;color:var(--muted)">Strong purchase intent — price-comparison visitors convert well</td></tr>
+        <tr><td class="nm">/govxverification</td><td>2,279</td><td>40.06%</td><td>5.22%</td><td style="font-size:12px;color:var(--muted)">Highest checkout CVR of any organic page</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════ EMAIL & CRM ══════ -->
+<div class="sec" id="email">
+  <div class="ey">Email &amp; CRM</div>
+  <h2 class="st">How email and CRM fit in</h2>
+  <p class="ss">Email capture from blog isn't the end of the funnel — it's the handoff between our content team and our CRM/lifecycle team. Understanding that handoff is critical for setting realistic expectations and measuring each team's contribution fairly.</p>
+
+  <div class="ins ib">
+    <div class="ins-l">The handoff model</div>
+    <p>Our content team owns the blog-to-email capture step. Our CRM/lifecycle team owns the email-to-trial conversion step. Two separate funnels, two separate owners, two separate metrics, two separate optimization levers. A strong email capture rate paired with a misaligned nurture sequence still produces few trials. A well-crafted nurture sequence fed by low-quality leads still produces few trials. Both legs have to work — and fixing the wrong one is a wasted sprint.</p>
+  </div>
+
+  <h3>The email capture → trial math</h3>
+  <div class="sg">
+    <div class="stat"><div class="sl">Current email captures</div><div class="sv">~400/mo</div><div class="sb">0.47% blog capture rate today</div></div>
+    <div class="stat s-b"><div class="sl">Conservative target</div><div class="sv">~1,000/mo</div><div class="sb">1.4% capture rate · 3× lift</div></div>
+    <div class="stat s-g"><div class="sl">Nurture CVR</div><div class="sv">1–2%</div><div class="sb">email → trial conversion (CRM)</div></div>
+    <div class="stat s-a"><div class="sl">Incremental trials/yr</div><div class="sv">120–240</div><div class="sb">conservative target · 12K leads/yr</div></div>
+  </div>
+
+  <div class="card ca">
+    <h3>Why 1–2% nurture CVR is realistic — and why we still invest in the list</h3>
+    <p>A 1–2% email-to-trial conversion rate sounds low, but it's appropriate for a cold-lead nurture sequence serving visitors who arrived with informational intent, not purchase intent. The person who submitted their email on a "carnivore diet meal plan" page needed information first. The nurture sequence earns their consideration over time.</p>
+    <p>At 1–2% CVR, 12K leads/year generates 120–240 incremental trials — meaningful, but not a September lever. The compounding argument is more powerful: a 12K-lead list in year one becomes a 24K-lead list by year two, with growing ongoing nurture output. We are building a compounding asset, not closing a single transaction. The right expectation to set with stakeholders: blog + email is a 12–24 month flywheel, not a short-cycle revenue driver.</p>
+  </div>
+
+  <div class="card ct">
+    <h3>Lead quality matters as much as lead volume</h3>
+    <p>Not all email captures are equivalent inputs to the nurture sequence. A lead captured on a "high protein meal plan" page signals a performance-focused HVC — the exact persona our CRM sequence should be closing efficiently. A lead captured on a "best low sugar fruits" listicle signals general health curiosity that may churn from the nurture sequence before converting.</p>
+    <p>This is why we track lead-to-trial rate by content source in CRM. Not to hold content to a direct attribution standard, but to answer the strategic question: which content clusters produce leads that actually convert? The answer shapes where we invest content effort — and what kinds of pages we prioritize building more of.</p>
+  </div>
+
+  <h3>Ownership map — what content owns vs what CRM owns</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Stage</th><th>Owner</th><th>Metric</th><th>What success looks like</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="nm">Blog → email capture</td>
+          <td style="font-size:12px;color:var(--accent);font-family:var(--mono)">Content team</td>
+          <td style="font-size:12px;color:var(--muted)">Email capture rate by intent tier</td>
+          <td style="font-size:12px;color:var(--muted)">1.4%+ capture rate · 12K+ leads/year · leads skewing toward high-intent clusters</td>
+        </tr>
+        <tr>
+          <td class="nm">Email → trial (nurture)</td>
+          <td style="font-size:12px;color:var(--blue);font-family:var(--mono)">CRM / lifecycle</td>
+          <td style="font-size:12px;color:var(--muted)">Lead-to-trial CVR by cohort</td>
+          <td style="font-size:12px;color:var(--muted)">1–2%+ CVR · improving over time as sequence is optimized per segment</td>
+        </tr>
+        <tr>
+          <td class="nm">Organic LP → trial</td>
+          <td style="font-size:12px;color:var(--accent);font-family:var(--mono)">Content team</td>
+          <td style="font-size:12px;color:var(--muted)">Checkout CVR on key LPs</td>
+          <td style="font-size:12px;color:var(--muted)">/our-menu hitting 0.45%+ checkout CVR via A/B test</td>
+        </tr>
+        <tr>
+          <td class="nm">Lead quality signal</td>
+          <td style="font-size:12px;color:var(--teal);font-family:var(--mono)">Shared</td>
+          <td style="font-size:12px;color:var(--muted)">Trial rate by content source (from CRM)</td>
+          <td style="font-size:12px;color:var(--muted)">Used directionally — which clusters produce HVC-quality leads?</td>
+        </tr>
+        <tr>
+          <td class="nm">Multi-touch attribution</td>
+          <td style="font-size:12px;color:var(--teal);font-family:var(--mono)">Shared · directional only</td>
+          <td style="font-size:12px;color:var(--muted)">Cohort behavior over time</td>
+          <td style="font-size:12px;color:var(--muted)">Useful for trends — not reliable enough to make content production decisions</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Our HVC segments — who we're targeting through all three channels</h3>
+  <div class="persona-grid">
+    <div class="persona">
+      <div class="persona-lbl">HVC Segment 1</div>
+      <h4>$100k+ HHI Single Male</h4>
+      <p>Performance-focused. 43% follow high-protein diets. 71% cite price as churn driver. 57% say "reliable meals for busy days" is their top goal. Best reached via high-protein and carnivore diet blog content.</p>
+      <div class="jtbd">"When I'm busy with work and workouts, I need meals that fuel my performance and save me time."</div>
+    </div>
+    <div class="persona">
+      <div class="persona-lbl">HVC Segment 2</div>
+      <h4>$200k+ HHI Female, No Kids</h4>
+      <p>Health is self-defined. Wants calorie-smart and high-protein, but not restrictive. Chefs represent values she trusts. Decision fatigue is a leading churn driver. Best reached via wellness, low-calorie, and effortless healthy eating content.</p>
+      <div class="jtbd">"I need meals that align with my version of 'healthy' and remove the stress of deciding what to eat."</div>
+    </div>
+    <div class="persona">
+      <div class="persona-lbl">HVC Segment 3</div>
+      <h4>$200k+ HHI Female, with Kids</h4>
+      <p>Balancing multiple household preferences is top stress. Lost the joy of cooking — it's become a chore. Wants to outsource without guilt. Best reached via meal planning and household-focused content that frames CookUnity as a family partner.</p>
+      <div class="jtbd">"I need flexible, reliable meals that free up my time so I can reclaim the joy of food instead of feeling ruled by it."</div>
+    </div>
+    <div class="persona" style="border-left: 2px solid var(--am);">
+      <div class="persona-lbl" style="color:var(--faint)">System implication</div>
+      <h4>Persona alignment across all three channels</h4>
+      <p>A high-protein blog post should present a high-protein email CTA, which enters a nurture sequence built around performance and value. When the persona is mismatched at any stage — blog content → email offer → nurture messaging — we break the chain and conversion drops at every subsequent step.</p>
+    </div>
+  </div>
+
+  <div class="ins">
+    <div class="ins-l">On attribution — what we use and what we don't</div>
+    <p>Our multi-touch attribution model is imperfect: the content-to-trial window is long, CRM touchpoints overlap with paid and email activity, and seasonal patterns create false signals. We use it directionally — looking at cohort behavior over 3+ weeks, not single-session credit allocation. The cleanest question we can ask is: "Which content clusters produce leads that eventually convert?" That question is answerable with segmented CRM cohort data even when the attribution model is noisy.</p>
+  </div>
+</div>
+
+<!-- ══════ MEASUREMENT ══════ -->
+<div class="sec" id="measure">
+  <div class="ey">Section 4</div>
+  <h2 class="st">Measurement framework</h2>
+  <p class="ss">The right metrics for each channel — and how we connect them into a single picture of content-to-revenue performance without conflating what each channel is responsible for.</p>
+
+  <h3>Primary metrics by channel</h3>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Channel</th><th>Primary metric</th><th>Secondary metric</th><th>What we don't use as success</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="nm">Blog</td>
+          <td style="font-size:13px;font-weight:500;color:var(--ink)">Email capture rate by intent tier</td>
+          <td style="font-size:12px;color:var(--muted)">Search term quality mix (intent signal)</td>
+          <td style="font-size:12px;color:var(--red)">Raw traffic, time on page, social shares, direct trial CVR</td>
+        </tr>
+        <tr>
+          <td class="nm">Organic LPs</td>
+          <td style="font-size:13px;font-weight:500;color:var(--ink)">Checkout CVR + signup rate</td>
+          <td style="font-size:12px;color:var(--muted)">Sessions by LP (volume signal)</td>
+          <td style="font-size:12px;color:var(--red)">Bounce rate in isolation; comparison to blog rates</td>
+        </tr>
+        <tr>
+          <td class="nm">Email / CRM</td>
+          <td style="font-size:13px;font-weight:500;color:var(--ink)">Lead-to-trial CVR by content cohort</td>
+          <td style="font-size:12px;color:var(--muted)">List growth rate; nurture open and click rates</td>
+          <td style="font-size:12px;color:var(--red)">Total email volume without quality segmentation by source</td>
+        </tr>
+        <tr>
+          <td class="nm">Combined view</td>
+          <td style="font-size:13px;font-weight:500;color:var(--ink)">Incremental trials by content source</td>
+          <td style="font-size:12px;color:var(--muted)">Cost per lead by content cluster</td>
+          <td style="font-size:12px;color:var(--red)">Single-session attribution from blog to trial</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Our weekly data pull</h3>
+  <div class="step">
+    <div class="step-n">1</div>
+    <div>
+      <h4>Organic sessions by page — GA4 (7 days)</h4>
+      <p>The denominator for all capture rate calculations. We segment by page and tag each to its intent tier (High / Mid / Low). Total traffic volume is context, not a success metric by itself.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-n">2</div>
+    <div>
+      <h4>Email captures by page source — ESP or CRM</h4>
+      <p>The primary KPI for blog. Captures ÷ sessions = capture rate per page. We flag pages 2×+ above their tier benchmark (invest more) and pages 50%+ below (fix the CTA or accept the rate for that content type).</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-n">3</div>
+    <div>
+      <h4>Top search terms per landing page — Search Console</h4>
+      <p>The intent quality check. Are the terms arriving aligned with the CTA we're showing? A page attracting "high protein meal delivery" searches but offering a generic trial CTA is a clear fix. A page attracting "Thai food history" searches has a different problem — accept the low capture rate or redirect the content investment.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-n">4</div>
+    <div>
+      <h4>Lead-to-trial rate by content cohort — CRM</h4>
+      <p>The lead quality signal. Which content clusters produce leads that actually convert? We use this directionally over 3+ weeks of cohort data. This shapes which content we invest in — not just the most-visited, but the highest-quality.</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-n">5</div>
+    <div>
+      <h4>LP checkout CVR — especially /our-menu</h4>
+      <p>/our-menu is our highest-volume commercial LP and the single most impactful initiative in our current growth plan (3,531 projected trials over 12 months). We track checkout CVR weekly through the A/B test period. Target: 0.32% → 0.45%+.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ DECISION RULES ══════ -->
+<div class="sec" id="decisions">
+  <div class="ey">Section 5</div>
+  <h2 class="st">Decision rules</h2>
+  <p class="ss">Clear rules we apply every week across blog, LPs, and email. The goal is one concrete decision per review — something to scale, optimize, or deprioritize.</p>
+
+  <div class="ins ia">
+    <div class="ins-l">The one rule</div>
+    <p>Every weekly content review ends with one decision — scale, optimize, or deprioritize. "Gather more data" is not a decision. If we leave the review without a specific action and a measurable outcome attached, the session failed.</p>
+  </div>
+
+  <h3 style="margin-bottom:0.75rem">Scale it</h3>
+  <div class="rule r-sc">
+    <div class="rule-icon">↑</div>
+    <div><p><strong>Capture rate is 2× or more above its tier benchmark for 3+ consecutive weeks.</strong> We invest in more content in this cluster, improve organic ranking, and increase traffic via internal linking. The data is telling us something is working — we amplify it.</p></div>
+  </div>
+  <div class="rule r-sc">
+    <div class="rule-icon">↑</div>
+    <div><p><strong>CRM shows this cluster's leads convert to trial at 1.5× the average.</strong> Lead quality overrides capture volume. Even if traffic is modest, we double down — this content is reaching our HVCs and they're converting.</p></div>
+  </div>
+  <div class="rule r-sc">
+    <div class="rule-icon">↑</div>
+    <div><p><strong>Search Console shows high-intent queries we don't have dedicated content for.</strong> "Meal delivery for GLP-1 diet," "meal delivery for busy professionals NYC" — if we see these arriving and we don't have the page, we build it. We have the domain authority; the page just needs to exist.</p></div>
+  </div>
+
+  <h3 style="margin-top:1.25rem; margin-bottom:0.75rem">Optimize it</h3>
+  <div class="rule r-op">
+    <div class="rule-icon">→</div>
+    <div><p><strong>High-intent search traffic but below-benchmark capture rate.</strong> The content is attracting the right person — the CTA is failing. We fix the capture mechanism, not the content. Rewrite the offer to match the intent signal.</p></div>
+  </div>
+  <div class="rule r-op">
+    <div class="rule-icon">→</div>
+    <div><p><strong>Capture rate declining for 3+ consecutive weeks on a previously strong page.</strong> The offer is aging, a competitor has copied the angle, or SERP intent has shifted. We refresh the content and test a new CTA angle. "Chef-crafted" is now table stakes across competitors — our positioning needs to stay ahead of it.</p></div>
+  </div>
+  <div class="rule r-op">
+    <div class="rule-icon">→</div>
+    <div><p><strong>Search terms arriving at a page are misaligned with the content or CTA.</strong> A chef culture post ranking for "high protein meal delivery" terms either updates to serve that intent or spins off a dedicated page with a 301 redirect capturing the traffic.</p></div>
+  </div>
+
+  <h3 style="margin-top:1.25rem; margin-bottom:0.75rem">Deprioritize it</h3>
+  <div class="rule r-dp">
+    <div class="rule-icon">↓</div>
+    <div><p><strong>High traffic, near-zero capture, low-intent search terms, and CRM confirms low trial conversion.</strong> This content builds brand awareness and SEO authority — but it is not driving commercial outcomes. We stop investing in new content here unless a specific SEO brand-equity case is made and approved. Every hour here is an hour not spent on "meal plan" pages that convert at 2%+.</p></div>
+  </div>
+  <div class="rule r-dp">
+    <div class="rule-icon">↓</div>
+    <div><p><strong>Two optimization experiments run, capture rate unchanged.</strong> The page is fundamentally misaligned with a commercial journey. We log the decision and redirect the effort to a high-intent cluster.</p></div>
+  </div>
+  <div class="rule r-dp">
+    <div class="rule-icon">↓</div>
+    <div><p><strong>Traffic declining, ranking dropping, query volume low.</strong> We consolidate into a stronger page via 301 redirect. A tighter content footprint with higher capture rates outperforms a sprawling one with diluted performance and growing maintenance overhead.</p></div>
+  </div>
+</div>
+
+<!-- ══════ WHAT GOES WRONG ══════ -->
+<div class="sec" id="failures">
+  <div class="ey">Section 6</div>
+  <h2 class="st">What goes wrong</h2>
+  <p class="ss">The most common ways our content measurement breaks down — and how we avoid each one.</p>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">Measurement error</span><h4>Comparing blog and landing page conversion rates directly</h4></div>
+    <p>Our landing pages convert at 15.8% signup rate. Our blog converts at 0.65%. Presenting that gap as a blog performance problem fundamentally misunderstands the two channels. Blog's visitor is in information mode; the LP's visitor is in purchase mode. The correct comparison is blog capture rate vs blog capture rate targets by intent tier — not blog vs LP.</p>
+  </div>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">Traffic confusion</span><h4>Treating recipe and cultural content traffic as a content win</h4></div>
+    <p>Our cuisine and lifestyle content can drive significant organic traffic. A page ranking #1 for "easy Thai recipes" may drive 8,000 visits/month at a 0.15% capture rate — that's 12 leads. A "meal delivery vs cooking cost" comparison page ranking #6 might drive 400 visits at 5% capture — 20 higher-quality leads. Reporting total organic traffic growth as a content success misleads stakeholders and funds content that doesn't move the business.</p>
+  </div>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">Attribution trap</span><h4>Over-relying on multi-touch attribution before cohort data is clean</h4></div>
+    <p>Our content-to-trial window is long and CRM touchpoints overlap with paid and email activity. Using multi-touch attribution to make content strategy decisions before we have clean segmentation produces misleading signals. The right approach: cohort behavior over time — "leads from high-intent meal plan pages convert at 2× vs recipe leads" — not per-session credit allocation.</p>
+  </div>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">Capture/nurture disconnect</span><h4>Scaling email capture without aligning the nurture sequence</h4></div>
+    <p>Driving 1,000 email captures/month from low-intent recipe content, then placing those leads into a nurture sequence built for high-intent performance seekers, produces poor trial conversion and misleading nurture CVR data. The capture offer, the lead segment, and the nurture messaging need to be aligned. If a lead came in through a "low sodium meal plan" page, the nurture sequence should speak to health management goals — not generic chef storytelling.</p>
+  </div>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">CTA mismatch</span><h4>Optimizing for CTA clicks instead of form completions</h4></div>
+    <p>A compelling CTA headline can drive high click rates while form completions stay flat — the offer didn't match expectations when the visitor landed. We always track the full sequence: CTA impression → click → form start → form complete. Optimizing a middle metric without watching the end metric is how we end up with a "high-performing" CTA and unchanged lead numbers.</p>
+  </div>
+
+  <div class="failure">
+    <div class="fail-head"><span class="fail-tag">Voice drift</span><h4>Publishing content any competitor could have written</h4></div>
+    <p>Content that passes on messaging ("yes, it talks about variety and health") but fails on voice ("could be Factor or HelloFresh") erodes the brand equity we're building through the Bon Vivant persona. We apply three quality checks: Does it speak to HVC needs with a uniquely CookUnity solution? Does it sound like the Bon Vivant — passionate, mischievous, disarmingly human? Does it follow channel best practices? Failing the second question is a failure regardless of how well the page ranks.</p>
+  </div>
+</div>
+
+<!-- ══════ ONE-PAGER ══════ -->
+<div class="sec" id="onepager">
+  <div class="ey">Reference</div>
+  <h2 class="st">Content Performance Engine — one-page summary</h2>
+  <p class="ss">The full system on one page. For sharing with the team, onboarding stakeholders, or a quick weekly reference.</p>
+
+  <div class="op">
+    <div class="op-hdr">
+      <h2>CookUnity Content Performance Engine</h2>
+      <p>Blog · Organic Landing Pages · Email/CRM · Chefs to the People</p>
+    </div>
+    <div class="op-grid">
+      <div class="op-cell full">
+        <div class="op-cl">How the three channels connect</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);">
+          <span style="background:var(--al);color:#99290E;padding:3px 10px;border-radius:4px;">Blog → email capture <span style="opacity:0.6">(Content team)</span></span>
+          <span style="color:var(--faint)">→</span>
+          <span style="background:var(--bl);color:#0a3d6e;padding:3px 10px;border-radius:4px;">Email nurture → trial at 1–2% CVR <span style="opacity:0.6">(CRM team)</span></span>
+          <span style="color:var(--faint)">&amp;</span>
+          <span style="background:var(--pl);color:#2a2070;padding:3px 10px;border-radius:4px;">Organic LPs → direct trial <span style="opacity:0.6">(Content team)</span></span>
+        </div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Blog — what we measure</div>
+        <div class="oi">North star: email capture rate by intent tier</div>
+        <div class="oi">High intent target: 3–8% capture</div>
+        <div class="oi">Mid intent target: 1–3% capture</div>
+        <div class="oi">Low intent target: 0.3–1% capture</div>
+        <div class="oi">Current overall: 0.47% → target 1.4–2.3%</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Organic LPs — what we measure</div>
+        <div class="oi">North star: checkout CVR + signup rate</div>
+        <div class="oi">/our-menu A/B test: 0.32% → 0.45%+ CVR</div>
+        <div class="oi">LP signup rate: 15.8% (vs blog 0.65% — expected)</div>
+        <div class="oi">/meal-prep: 25.7% signup rate</div>
+        <div class="oi">/cookunity-cost: 23.3% signup · 1.57% checkout CVR</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Email / CRM — what we measure</div>
+        <div class="oi">Lead-to-trial CVR by content source cohort</div>
+        <div class="oi">Current: ~400 new leads/mo from blog (0.47%)</div>
+        <div class="oi">Conservative: 12K leads/yr → 120–240 trials/yr</div>
+        <div class="oi">Ambitious: 23K leads/yr → 230–460 trials/yr</div>
+        <div class="oi">Lead quality signal: trial rate by content cluster</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Scale it when...</div>
+        <div class="oi">Capture rate 2×+ above tier benchmark (3+ wks)</div>
+        <div class="oi">CRM trial rate 1.5×+ above average for a cluster</div>
+        <div class="oi">High-intent unmet queries found in Search Console</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Optimize it when...</div>
+        <div class="oi">High-intent traffic + below-benchmark capture rate</div>
+        <div class="oi">Capture rate declining 3+ consecutive weeks</div>
+        <div class="oi">Search terms misaligned with content or CTA offer</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">Deprioritize it when...</div>
+        <div class="oi">High traffic + low capture + low-intent queries</div>
+        <div class="oi">Two failed experiments, capture rate unchanged</div>
+        <div class="oi">Traffic declining + low query volume</div>
+      </div>
+      <div class="op-cell">
+        <div class="op-cl">What we don't measure as success</div>
+        <div class="oi">Raw blog traffic or total pageviews</div>
+        <div class="oi">Blog direct trial CVR (wrong channel for that job)</div>
+        <div class="oi">CTA click rate without tracking form completions</div>
+        <div class="oi">Multi-touch attribution before cohort data is clean</div>
+      </div>
+    </div>
+    <div class="op-foot">
+      <p><strong style="color:var(--ink)">The system in one sentence:</strong> Blog builds our email list from organic intent. LPs convert purchase-ready visitors directly. CRM nurture converts the list into trials over time. Every decision we make — scale, optimize, or deprioritize — maps back to which channel we're optimizing and what that channel is actually responsible for. <em>Chefs to the People.</em></p>
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+function show(id) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('on');
+  const map = ['system','channels','email','measure','decisions','failures','onepager'];
+  document.querySelectorAll('.nb')[map.indexOf(id)]?.classList.add('active');
+}
+</script>
+</body>
+</html>
